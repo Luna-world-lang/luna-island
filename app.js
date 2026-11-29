@@ -1,5 +1,5 @@
 import { backend } from "./supabase-service.js?v=tiers-40";
-import { initAdminOps } from "./admin-ops.js?v=tiers-40";
+import { initAdminOps } from "./admin-ops.js?v=rounds-41";
 import { tierCost } from "./ops-core.js?v=tiers-40";
 import { personalRecords, sortPersonalRecords } from "./personal-records.js?v=tiers-40";
 import { championPage, championLeaders } from "./champion-records.js?v=champions-24";

@@ -1,3 +1,4 @@
+import {roundTotals, renderRoundTotals} from './round-totals.js?v=rounds-41';
 import {balance, tierCost, parseCSV, aggregate} from './ops-core.js?v=tiers-40';
 import {renderSavedRounds} from './saved-rounds.js?v=half-39';
 export function initAdminOps(backend, refresh) {
@@ -12,9 +13,9 @@ export function initAdminOps(backend, refresh) {
   <section data-panel="roster"><p>출석·결석은 스트리머 리더보드에서 지정하세요. 결석자는 팀 편성 명단에서 숨겨집니다. 여기서는 출석자를 드래그해 팀에 놓거나 카드의 팀 선택을 이용하세요. 변경한 편성은 저장 후 공개 대시보드에 반영됩니다.</p>
   <div class="ops-toolbar"><label>사용할 팀 수<input id="ops-team-count" type="number" min="1" max="8" value="8"></label><label>팀당 정원<input id="ops-capacity" type="number" min="1" max="20" value="3"></label><button id="ops-auto">균형 자동 분배</button><button id="ops-unassign">전원 대기 명단으로 이동</button><button id="ops-save" class="primary-button">팀 편성 저장</button><button id="ops-reload">저장 상태 다시 읽기</button></div>
   <p class="drawer-help">티어별 기본 코스트는 SSS 7 → SS 6 → S 5 → A 4 → B 3 → C 2 → D 1입니다. 선수는 코스트가 높은 순으로 묶어 표시하며, 자동 분배는 인원수와 코스트 합계를 균형 있게 맞추며, SSS·SS·S 선수는 한 팀에 최대 1명만 배정합니다.</p><p id="ops-count"></p><div id="ops-board"></div></section>
-  <section data-panel="import" hidden><h3>게임 ID로 결과 불러오기</h3><div class="ops-toolbar"><label>게임 ID<input id="ops-game-id" inputmode="numeric" maxlength="12" placeholder="예: 64894800"></label><button id="ops-game-lookup">경기 조회</button></div><p>게임 ID 조회에는 공식 API 키 등록이 필요합니다. 공식 경기 결과를 조회한 뒤 게임 속 팀과 루나섬 팀을 연결합니다. 등록된 게임 닉네임을 기준으로 팀을 제안하며, 저장 전 직접 확인할 수 있습니다.</p><div id="ops-game-teams"></div><button id="ops-game-apply" hidden>연결한 팀으로 집계 준비</button><hr><h3>또는 결과 파일 가져오기</h3><p>CSV/TSV 파일의 열을 연결해 미리보기한 뒤 저장합니다.</p>
+  <section data-panel="import" hidden><div id="ops-round-totals"></div><hr><label>저장할 라운드<select id="ops-round"><option value="1">1라운드</option><option value="2">2라운드</option><option value="3">3라운드</option></select></label><p>라운드를 선택하고 그 라운드의 결과 파일 또는 게임 ID를 불러오세요.</p><h3>게임 ID로 결과 불러오기</h3><div class="ops-toolbar"><label>게임 ID<input id="ops-game-id" inputmode="numeric" maxlength="12" placeholder="예: 64894800"></label><button id="ops-game-lookup">경기 조회</button></div><p>게임 ID 조회에는 공식 API 키 등록이 필요합니다. 공식 경기 결과를 조회한 뒤 게임 속 팀과 루나섬 팀을 연결합니다. 등록된 게임 닉네임을 기준으로 팀을 제안하며, 저장 전 직접 확인할 수 있습니다.</p><div id="ops-game-teams"></div><button id="ops-game-apply" hidden>연결한 팀으로 집계 준비</button><hr><h3>또는 결과 파일 가져오기</h3><p>CSV/TSV 파일의 열을 연결해 미리보기한 뒤 저장합니다.</p>
   <label>결과 파일<input id="ops-file" type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values"></label><div id="ops-mapping" hidden>
-  <div class="ops-toolbar"><label>행 기준<select id="ops-mode"><option value="team">팀별 팀 킬 (팀당 한 행)</option><option value="player-team">선수별 행 · 팀 킬 중복 제거</option><option value="player">선수별 행 · 개인 킬 합산</option></select></label><label>닉네임 / 팀 이름 열<select id="ops-col-name"></select></label><label>순위 열<select id="ops-col-rank"></select></label><label>집계할 킬 열<select id="ops-col-kills"></select></label><label>라운드<input id="ops-round" type="number" min="1" max="3" value="1"></label><label>킬당 점수<input id="ops-kill-point" type="number" step="0.5" min="0" max="9999" value="1"></label></div>
+  <div class="ops-toolbar"><label>행 기준<select id="ops-mode"><option value="team">팀별 팀 킬 (팀당 한 행)</option><option value="player-team">선수별 행 · 팀 킬 중복 제거</option><option value="player">선수별 행 · 개인 킬 합산</option></select></label><label>닉네임 / 팀 이름 열<select id="ops-col-name"></select></label><label>순위 열<select id="ops-col-rank"></select></label><label>집계할 킬 열<select id="ops-col-kills"></select></label><label>킬당 점수<input id="ops-kill-point" type="number" step="0.5" min="0" max="9999" value="1"></label></div>
   <p>선수별 파일은 등록한 게임 닉네임과 정확히 일치해야 합니다. 같은 팀의 개인 킬을 합산합니다. 팀 킬이 선수마다 반복되면 ‘선수별 행 · 팀 킬 중복 제거’를 선택하세요. 같은 팀의 최댓값을 한 번만 반영합니다.</p><div class="ops-toolbar">${Array.from({length:8},(_,i)=>`<label>${i+1}위 점수<input data-placement="${i+1}" type="number" step="0.5" min="0" max="999999" placeholder="입력 필요"></label>`).join('')}</div>
   <button id="ops-preview">집계 미리보기</button></div><div id="ops-import-preview"></div><button id="ops-import-save" class="primary-button" hidden>확인한 결과 저장</button><p class="drawer-help">저장하면 해당 라운드 전체를 교체합니다. 저장 전에 자동 백업하며, 대회 결과 확정은 아래에서 진행합니다.</p></section>
   <section data-panel="backup" hidden><h3>기록을 안전하게 보관하세요</h3><p>현재 점수, 우승 기록, 스트리머 명단, 팀 이름, 출석·코스트·편성을 서버에 백업하고 JSON 파일로 내려받습니다. 프로필 사진은 주소만 포함됩니다.</p><button id="ops-backup" class="primary-button">현재 상태 백업 · 내려받기</button><p>복원하면 해당 시점의 전체 상태로 돌아갑니다. 복원 직전 상태도 자동 백업되어 되돌릴 수 있습니다. 보관 중인 백업은 최근 50개를 표시합니다. 삭제하면 휴지통으로 이동하며, 실제 경기 기록은 그대로 유지됩니다.</p><button id="ops-backup-reload">백업 목록 새로고침</button><div id="ops-backups"></div></section>`;
@@ -37,7 +38,7 @@ export function initAdminOps(backend, refresh) {
     finally{setBusy(false);purgeInput.disabled=false;updatePurge();}
   };
   const finalization=document.createElement('section');
-  finalization.innerHTML='<hr><h3>대회 결과 확정</h3><p id="ops-saved-summary"></p><button type="button" id="ops-finalize" class="primary-button">현재 결과를 기록으로 확정</button><p>저장한 경기 결과를 우승·개인 기록에 반영합니다. 다음 회차는 출석을 전원 미확인으로 바꾸고 팀 배정을 초기화합니다.</p>';
+  finalization.innerHTML='<hr><h3>대회 결과 확정</h3><p id="ops-saved-summary"></p><button type="button" id="ops-finalize" class="primary-button">3라운드 합산 결과 확정</button><p>저장한 경기 결과를 우승·개인 기록에 반영합니다. 다음 회차는 출석을 전원 미확인으로 바꾸고 팀 배정을 초기화합니다.</p>';
   dialog.querySelector('[data-panel="import"]').append(finalization);
   const savedRounds=document.createElement('section');savedRounds.id='ops-saved-rounds';finalization.before(savedRounds);
   const $=s=>dialog.querySelector(s), $$=s=>[...dialog.querySelectorAll(s)];
@@ -46,7 +47,7 @@ export function initAdminOps(backend, refresh) {
   const say=t=>{$('#ops-feedback').textContent=t;};
   const download=(obj,name)=>{const url=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);};
   function auth() {rosterButton.hidden=!backend.isAdmin;rosterButton.disabled=busy||!backend.ready;button.hidden=!backend.isAdmin;button.disabled=busy||!backend.ready;if(!backend.isAdmin){purgeDialog.close();purgeBackup=null;dialog.close();draft=[];data=null;csv=null;preview=null;match=null;sourceGameId=null;$('#ops-game-teams').replaceChildren();$('#ops-game-apply').hidden=true;$('#ops-board').replaceChildren();$('#ops-backups').replaceChildren();$('#ops-import-preview').replaceChildren();$('#ops-file').value='';$('#ops-mapping').hidden=true;$('#ops-import-save').hidden=true;}}
-  function setBusy(value){busy=value;$$('button,input,select').forEach(e=>e.disabled=value);auth();}
+  function setBusy(value){busy=value;$$('button,input,select').forEach(e=>e.disabled=value);$('#ops-finalize').disabled=value||!data||!roundTotals(data).ready;auth();}
   async function action(fn){if(busy||!backend.isAdmin)return;setBusy(true);try{await fn();}catch(e){say(e.message);}finally{setBusy(false);}}
   function invalidate(){dirty=true;preview=null;$('#ops-import-save').hidden=true;$('#ops-import-preview').replaceChildren();say('저장하지 않은 변경사항이 있습니다.');}
   async function load(){
@@ -56,6 +57,7 @@ export function initAdminOps(backend, refresh) {
     draft=data.streamers.map(p=>{const old=ops.data.players?.find(x=>x.id===p.id);const attendance=old?.attendance || (p.team_id?'present':'pending');return {id:p.id,name:p.name,tier:p.tier||'',cost:tierCost(p.tier),attendance,team:attendance==='present'?(p.team_id||''):''};});
     $('#ops-team-count').value=ops.data.teamCount||8;$('#ops-capacity').value=ops.data.capacity||3;
     dirty=false;preview=null;$('#ops-import-save').hidden=true;$('#ops-import-preview').replaceChildren();renderBoard();renderBackups();
+    renderRoundTotals($('#ops-round-totals'),data,selectRound);
     $('#ops-saved-summary').textContent='제 '+data.eventNumber+'회 · 저장된 경기 점수 '+data.scores.length+'건';
     renderSavedRounds(savedRounds,data,(command,payload)=>action(async()=>{
       if(dirty||preview)throw Error('먼저 편성 또는 집계 미리보기를 저장하세요.');
@@ -99,6 +101,15 @@ export function initAdminOps(backend, refresh) {
   for(const input of [$('#ops-team-count'),$('#ops-capacity')])input.onchange=invalidate;
   const clearPreview=()=>{preview=null;$('#ops-import-save').hidden=true;$('#ops-import-preview').replaceChildren();};
   const clearMatch=()=>{match=null;sourceGameId=null;csv=null;clearPreview();$('#ops-game-teams').replaceChildren();$('#ops-game-apply').hidden=true;$('#ops-mapping').hidden=true;};
+  let previousRound='1';
+  function selectRound(round){
+    if(busy)return;
+    if(preview&&!confirm('저장하지 않은 미리보기를 버리고 라운드를 바꿀까요?'))return;
+    $('#ops-round').value=String(round);previousRound=String(round);resetImport();
+    say(round+'라운드 결과를 불러오세요. 다른 라운드의 저장 결과는 유지됩니다.');
+  }
+  function resetImport(){clearMatch();$('#ops-game-id').value='';$('#ops-file').value='';}
+  $('#ops-round').onchange=()=>{const next=$('#ops-round').value;$('#ops-round').value=previousRound;selectRound(Number(next));};
   $('#ops-game-id').oninput=clearMatch;
   $('#ops-game-lookup').onclick=()=>action(async()=>{
     clearMatch();if(dirty)throw Error('팀 편성을 먼저 저장하세요.');
@@ -137,15 +148,23 @@ export function initAdminOps(backend, refresh) {
     if(sourceGameId){if(data.scores.some(s=>s.sourceGameId===sourceGameId&&s.round!==preview[0].round))throw Error('이 게임은 이미 다른 라운드에 집계되어 있습니다. 기존 점수를 확인하세요.');preview=preview.map(r=>{const selects=$$('[data-game-team]');const index=selects.find(s=>s.value===r.teamId)?.dataset.gameTeam;const members=match.teams[Number(index)].members.map(m=>{const registered=data.streamers.filter(p=>p.game_nickname===m.nickname);return registered.length===1?registered[0].name:m.nickname;});return {...r,sourceGameId,members,rosterSource:'official-game'};});}
     $('#ops-import-preview').innerHTML=`${sourceGameId?'<p>게임 ID '+esc(sourceGameId)+'</p>':''}<div class="table-wrap"><table><thead><tr><th>라운드</th><th>팀</th><th>순위</th><th>팀 킬</th><th>점수</th><th>처리</th></tr></thead><tbody>${preview.map(r=>`<tr><td>${r.round}R</td><td>${esc(data.teams.find(t=>t.id===r.teamId)?.name)}</td><td>${r.placement}</td><td>${r.kills}</td><td>${r.points}</td><td>${data.scores.some(s=>s.round===r.round&&s.teamId===r.teamId)?'기존 점수 교체':'새 점수'}</td></tr>`).join('')}</tbody></table></div>`;
     $('#ops-import-preview').insertAdjacentHTML('beforeend','<h4>함께 보관할 경기 참가 명단</h4>'+preview.map(r=>'<p>'+esc(data.teams.find(t=>t.id===r.teamId)?.name)+' · '+(r.members.map(esc).join(' · ')||'명단 없음')+'</p>').join('')+'<p>게임 닉네임이 등록된 스트리머와 일치하면 스트리머 이름으로 보관합니다. 미등록 닉네임은 저장한 경기 수정에서 연결할 수 있습니다.</p>');
-    $('#ops-import-save').hidden=false;say('집계 미리보기입니다. 저장할 팀·점수·참가 명단을 확인하세요.');
+    $('#ops-import-save').textContent=preview[0].round+'라운드 결과 저장';$('#ops-import-save').hidden=false;say('집계 미리보기입니다. 저장할 팀·점수·참가 명단을 확인하세요.');
   }catch(e){preview=null;say(e.message);}};
-  $('#ops-import-save').onclick=()=>action(async()=>{if(!preview)return;if(!confirm('미리보기의 결과와 참가 명단을 저장할까요? 해당 라운드 전체를 교체하며 변경 전 상태는 자동 백업됩니다.'))return;await backend.results('import',{scores:preview},revision);await load();await refresh();say('결과와 경기 당시 참가 명단을 저장했습니다.');});
+  $('#ops-import-save').onclick=()=>action(async()=>{
+    if(!preview)return;
+    const round=preview[0].round, existed=data.scores.some(s=>s.round===round);
+    if(!confirm(round+'라운드 결과를 '+(existed?'교체':'저장')+'할까요? 다른 라운드 결과는 유지되며 변경 전 상태는 자동 백업됩니다.'))return;
+    await backend.results('import',{scores:preview},revision);resetImport();await load();await refresh();
+    const next=roundTotals(data).rounds.find(r=>!r.rows.length)?.round;
+    if(next){$('#ops-round').value=String(next);previousRound=String(next);}
+    say(round+'라운드를 서버에 저장했습니다. '+(next?next+'라운드 결과를 불러오세요.':'3개 라운드 합계 확인 후 최종 확정하세요.'));
+  });
   $('#ops-backup').onclick=()=>action(async()=>{if(dirty)throw Error('편성을 먼저 저장해 주세요.');const result=await backend.ops('backup',{},revision);download(result.data,'luna-backup-'+result.id+'.json');await load();say('서버에 백업했습니다. JSON 내려받기도 시작했습니다.');});
   $('#ops-backup-reload').onclick=()=>action(async()=>{await reloadBackups();say('백업 목록을 새로고침했습니다.');});
   $('#ops-finalize').onclick=()=>action(async()=>{
     if(dirty||preview)throw Error('저장하지 않은 편성 또는 집계 미리보기가 있습니다. 먼저 저장하세요.');
-    if(!data?.scores.length)throw Error('먼저 경기 결과를 가져와 저장하세요.');
-    if(!confirm('제 '+data.eventNumber+'회 저장된 점수 '+data.scores.length+'건으로 결과를 확정하고 다음 대회를 시작할까요?'))return;
+    if(!data||!roundTotals(data).ready)throw Error('1·2·3라운드 결과를 각각 저장한 뒤 합산 결과를 확정하세요.');
+    if(!confirm('제 '+data.eventNumber+'회 1·2·3라운드 합산 점수 '+data.scores.length+'건으로 결과를 확정하고 다음 대회를 시작할까요?'))return;
     await backend.results('finalize',{},revision);await load();await refresh();say('결과를 확정했습니다. 다음 회차 출석은 전원 미확인으로 초기화했습니다.');
   });
   $('#ops-backups').onclick=e=>action(async()=>{
