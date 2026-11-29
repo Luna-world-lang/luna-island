@@ -1,5 +1,6 @@
-import { backend } from "./supabase-service.js?v=tiers-40";
-import { initAdminOps } from "./admin-ops.js?v=rounds-41";
+import {renderHistoryRounds,readHistoryRounds} from './history-rounds.js?v=history-42';
+import { backend } from "./supabase-service.js?v=history-42";
+import { initAdminOps } from "./admin-ops.js?v=history-42";
 import { tierCost } from "./ops-core.js?v=tiers-40";
 import { personalRecords, sortPersonalRecords } from "./personal-records.js?v=tiers-40";
 import { championPage, championLeaders } from "./champion-records.js?v=champions-24";
@@ -455,6 +456,7 @@ import { championPage, championLeaders } from "./champion-records.js?v=champions
         $("#history-title").textContent = '제 ' + number + '회 기록 수정';
         $("#history-date").value = record.date;
         $("#history-fields").innerHTML = record.standings.map((team,i) => `<fieldset data-history-row="${i}"><legend>${escapeHtml(team.name)}</legend><label>팀 이름<input data-field="name" value="${escapeHtml(team.name)}" maxlength="40" required></label><label>참가자 (쉼표로 구분)<input data-field="members" value="${escapeHtml(team.members.join(', '))}"></label><div class="form-row three"><label>최종 순위<input data-field="rank" type="number" min="1" max="${record.standings.length}" value="${team.rank}" required></label><label>팀 점수<input data-field="points" type="number" step="0.5" min="0" max="999999" value="${team.points}" required></label><label>팀 킬<input data-field="kills" type="number" min="0" max="999999" value="${team.kills}" required></label></div></fieldset>`).join("");
+        if(record.rounds?.length)$("#history-fields").innerHTML=renderHistoryRounds(record,escapeHtml);
         $("#history-form-feedback").textContent = ""; $("#history-dialog").showModal(); return;
       }
       if (action === "delete" && !confirm('제 ' + number + '회 기록을 삭제할까요? 우승·개인 기록 집계에서 제외되며 삭제한 기록에서 복구할 수 있습니다.')) return;
@@ -470,6 +472,13 @@ import { championPage, championLeaders } from "./champion-records.js?v=champions
     });
     $("#history-form").addEventListener("submit", async event => {
       event.preventDefault(); if (!backend.isAdmin || !connected || busy || !editingEvent) return;
+      if(editingEvent.rounds?.length){
+        let rounds;try{rounds=readHistoryRounds($("#history-fields"),editingEvent);}catch(error){$("#history-form-feedback").textContent=error.message;return;}
+        busy=true;renderAuth();
+        try{await backend.manageHistory('editRounds',editingEvent.number,{date:$("#history-date").value.trim(),rounds},historyRevision);$("#history-dialog").close();$("#history-feedback").textContent='라운드 결과를 수정하고 우승·개인 기록을 함께 갱신했습니다.';}
+        catch(error){$("#history-form-feedback").textContent=error.message;}
+        finally{busy=false;await refresh();}return;
+      }
       const standings = $$("[data-history-row]").map(row => { const old = editingEvent.standings[Number(row.dataset.historyRow)]; return {id:old.id,name:$("[data-field=name]",row).value.trim(),members:$("[data-field=members]",row).value.split(',').map(x=>x.trim()).filter(Boolean),rank:Number($("[data-field=rank]",row).value),points:Number($("[data-field=points]",row).value),kills:Number($("[data-field=kills]",row).value)}; });
       if(new Set(standings.map(x=>x.rank)).size !== standings.length) { $("#history-form-feedback").textContent = '순위를 중복 없이 입력해 주세요.'; return; }
       busy = true; renderAuth();

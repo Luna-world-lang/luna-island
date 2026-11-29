@@ -38,7 +38,7 @@ export function initAdminOps(backend, refresh) {
     finally{setBusy(false);purgeInput.disabled=false;updatePurge();}
   };
   const finalization=document.createElement('section');
-  finalization.innerHTML='<hr><h3>대회 결과 확정</h3><p id="ops-saved-summary"></p><button type="button" id="ops-finalize" class="primary-button">3라운드 합산 결과 확정</button><p>저장한 경기 결과를 우승·개인 기록에 반영합니다. 다음 회차는 출석을 전원 미확인으로 바꾸고 팀 배정을 초기화합니다.</p>';
+  finalization.innerHTML='<hr><h3>대회 결과 확정</h3><p id="ops-saved-summary"></p><button type="button" id="ops-finalize" class="primary-button">3라운드 합산 · 우승·개인 기록 저장</button><p>저장한 경기 결과를 우승·개인 기록에 반영합니다. 다음 회차는 출석을 전원 미확인으로 바꾸고 팀 배정을 초기화합니다.</p>';
   dialog.querySelector('[data-panel="import"]').append(finalization);
   const savedRounds=document.createElement('section');savedRounds.id='ops-saved-rounds';finalization.before(savedRounds);
   const $=s=>dialog.querySelector(s), $$=s=>[...dialog.querySelectorAll(s)];
@@ -165,7 +165,7 @@ export function initAdminOps(backend, refresh) {
     if(dirty||preview)throw Error('저장하지 않은 편성 또는 집계 미리보기가 있습니다. 먼저 저장하세요.');
     if(!data||!roundTotals(data).ready)throw Error('1·2·3라운드 결과를 각각 저장한 뒤 합산 결과를 확정하세요.');
     if(!confirm('제 '+data.eventNumber+'회 1·2·3라운드 합산 점수 '+data.scores.length+'건으로 결과를 확정하고 다음 대회를 시작할까요?'))return;
-    await backend.results('finalize',{},revision);await load();await refresh();say('결과를 확정했습니다. 다음 회차 출석은 전원 미확인으로 초기화했습니다.');
+    await backend.results('finalize',{},revision);await load();await refresh();say('3라운드 합산 결과를 우승·개인 기록에 저장했습니다. 우승 기록의 기록 수정에서 라운드별 결과를 수정할 수 있습니다.');
   });
   $('#ops-backups').onclick=e=>action(async()=>{
     const purge=e.target.closest('[data-backup-purge]');
