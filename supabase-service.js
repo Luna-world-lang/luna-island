@@ -103,6 +103,12 @@ export const backend = {
     const { error } = await client.from("luna_streamers").delete().eq("id", id);
     if (error) throw new Error("등록을 삭제하지 못했습니다. 다시 시도해 주세요.");
   },
+  async clearResults(revision) {
+    if(!this.isAdmin)throw Error('관리자 로그인이 필요합니다.');
+    const {data,error}=await client.rpc('luna_clear_results',{p_revision:revision});
+    if(error)throw Error(error.message.includes('revision_conflict')?'다른 화면에서 변경되었습니다. 운영실을 다시 열어 주세요.':'전체 삭제하지 못했습니다. 관리자 연결을 확인해 주세요.');
+    return data;
+  },
   async results(action,payload,revision) {
     if(!this.isAdmin)throw Error('관리자 로그인이 필요합니다.');
     const {error}=await client.rpc('luna_results',{p_action:action,p_payload:payload,p_revision:revision});

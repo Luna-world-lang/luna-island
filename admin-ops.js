@@ -13,7 +13,7 @@ export function initAdminOps(backend, refresh) {
   <section data-panel="roster"><p>출석·결석은 스트리머 리더보드에서 지정하세요. 결석자는 팀 편성 명단에서 숨겨집니다. 여기서는 출석자를 드래그해 팀에 놓거나 카드의 팀 선택을 이용하세요. 변경한 편성은 저장 후 공개 대시보드에 반영됩니다.</p>
   <div class="ops-toolbar"><label>사용할 팀 수<input id="ops-team-count" type="number" min="1" max="8" value="8"></label><label>팀당 정원<input id="ops-capacity" type="number" min="1" max="20" value="3"></label><button id="ops-auto">균형 자동 분배</button><button id="ops-unassign">전원 대기 명단으로 이동</button><button id="ops-save" class="primary-button">팀 편성 저장</button><button id="ops-reload">저장 상태 다시 읽기</button></div>
   <p class="drawer-help">티어별 기본 코스트는 SSS 7 → SS 6 → S 5 → A 4 → B 3 → C 2 → D 1입니다. 선수는 코스트가 높은 순으로 묶어 표시하며, 자동 분배는 인원수와 코스트 합계를 균형 있게 맞추며, SSS·SS·S 선수는 한 팀에 최대 1명만 배정합니다.</p><p id="ops-count"></p><div id="ops-board"></div></section>
-  <section data-panel="import" hidden><div id="ops-round-totals"></div><hr><label>저장할 라운드<select id="ops-round"><option value="1">1라운드</option><option value="2">2라운드</option><option value="3">3라운드</option></select></label><p>라운드를 선택하고 그 라운드의 결과 파일 또는 게임 ID를 불러오세요.</p><h3>게임 ID로 결과 불러오기</h3><div class="ops-toolbar"><label>게임 ID<input id="ops-game-id" inputmode="numeric" maxlength="12" placeholder="예: 64894800"></label><button id="ops-game-lookup">경기 조회</button></div><p>게임 ID 조회에는 공식 API 키 등록이 필요합니다. 공식 경기 결과를 조회한 뒤 게임 속 팀과 루나섬 팀을 연결합니다. 등록된 게임 닉네임을 기준으로 팀을 제안하며, 저장 전 직접 확인할 수 있습니다.</p><div id="ops-game-teams"></div><button id="ops-game-apply" hidden>연결한 팀으로 집계 준비</button><hr><h3>또는 결과 파일 가져오기</h3><p>CSV/TSV 파일의 열을 연결해 미리보기한 뒤 저장합니다.</p>
+  <section data-panel="import" hidden><div id="ops-round-totals"></div><div class="ops-toolbar"><button id="ops-results-backup">집계 백업 · 내려받기</button><button id="ops-clear-results">저장된 경기 전체 삭제</button></div><p>전체 삭제는 현재 회차의 모든 라운드 점수만 지웁니다. 우승·개인 기록과 팀 편성은 유지하며, 삭제 전 자동 백업은 백업 · 복원에서 복원할 수 있습니다.</p><hr><label>저장할 라운드<select id="ops-round"><option value="1">1라운드</option><option value="2">2라운드</option><option value="3">3라운드</option></select></label><p>라운드를 선택하고 그 라운드의 결과 파일 또는 게임 ID를 불러오세요.</p><h3>게임 ID로 결과 불러오기</h3><div class="ops-toolbar"><label>게임 ID<input id="ops-game-id" inputmode="numeric" maxlength="12" placeholder="예: 64894800"></label><button id="ops-game-lookup">경기 조회</button></div><p>게임 ID 조회에는 공식 API 키 등록이 필요합니다. 공식 경기 결과를 조회한 뒤 게임 속 팀과 루나섬 팀을 연결합니다. 등록된 게임 닉네임을 기준으로 팀을 제안하며, 저장 전 직접 확인할 수 있습니다.</p><div id="ops-game-teams"></div><button id="ops-game-apply" hidden>연결한 팀으로 집계 준비</button><hr><h3>또는 결과 파일 가져오기</h3><p>CSV/TSV 파일의 열을 연결해 미리보기한 뒤 저장합니다.</p>
   <label>결과 파일<input id="ops-file" type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values"></label><div id="ops-mapping" hidden>
   <div class="ops-toolbar"><label>행 기준<select id="ops-mode"><option value="team">팀별 팀 킬 (팀당 한 행)</option><option value="player-team">선수별 행 · 팀 킬 중복 제거</option><option value="player">선수별 행 · 개인 킬 합산</option></select></label><label>닉네임 / 팀 이름 열<select id="ops-col-name"></select></label><label>순위 열<select id="ops-col-rank"></select></label><label>집계할 킬 열<select id="ops-col-kills"></select></label><label>킬당 점수<input id="ops-kill-point" type="number" step="0.5" min="0" max="9999" value="0"></label></div>
   <p>선수별 파일은 등록한 게임 닉네임과 정확히 일치해야 합니다. 같은 팀의 개인 킬을 합산합니다. 팀 킬이 선수마다 반복되면 ‘선수별 행 · 팀 킬 중복 제거’를 선택하세요. 같은 팀의 최댓값을 한 번만 반영합니다.</p><div class="ops-toolbar">${Array.from({length:8},(_,i)=>`<label>${i+1}위 점수<input data-placement="${i+1}" type="number" step="0.5" min="0" max="999999" placeholder="입력 필요"></label>`).join('')}</div>
@@ -47,7 +47,7 @@ export function initAdminOps(backend, refresh) {
   const say=t=>{$('#ops-feedback').textContent=t;};
   const download=(obj,name)=>{const url=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);};
   function auth() {rosterButton.hidden=!backend.isAdmin;rosterButton.disabled=busy||!backend.ready;button.hidden=!backend.isAdmin;button.disabled=busy||!backend.ready;if(!backend.isAdmin){purgeDialog.close();purgeBackup=null;dialog.close();draft=[];data=null;csv=null;preview=null;match=null;sourceGameId=null;$('#ops-game-teams').replaceChildren();$('#ops-game-apply').hidden=true;$('#ops-board').replaceChildren();$('#ops-backups').replaceChildren();$('#ops-import-preview').replaceChildren();$('#ops-file').value='';$('#ops-mapping').hidden=true;$('#ops-import-save').hidden=true;}}
-  function setBusy(value){busy=value;$$('button,input,select').forEach(e=>e.disabled=value);$('#ops-finalize').disabled=value||!data||!roundTotals(data).ready;auth();}
+  function setBusy(value){busy=value;$$('button,input,select').forEach(e=>e.disabled=value);$('#ops-finalize').disabled=value||!data||!roundTotals(data).ready;$('#ops-clear-results').disabled=value||!data?.scores.length;auth();}
   async function action(fn){if(busy||!backend.isAdmin)return;setBusy(true);try{await fn();}catch(e){say(e.message);}finally{setBusy(false);}}
   function invalidate(){dirty=true;preview=null;$('#ops-import-save').hidden=true;$('#ops-import-preview').replaceChildren();say('저장하지 않은 변경사항이 있습니다.');}
   async function load(){
@@ -160,6 +160,15 @@ export function initAdminOps(backend, refresh) {
     say(round+'라운드를 서버에 저장했습니다. '+(next?next+'라운드 결과를 불러오세요.':'3개 라운드 합계 확인 후 최종 확정하세요.'));
   });
   $('#ops-backup').onclick=()=>action(async()=>{if(dirty)throw Error('편성을 먼저 저장해 주세요.');const result=await backend.ops('backup',{},revision);download(result.data,'luna-backup-'+result.id+'.json');await load();say('서버에 백업했습니다. JSON 내려받기도 시작했습니다.');});
+  $('#ops-results-backup').onclick=$('#ops-backup').onclick;
+  $('#ops-clear-results').onclick=()=>action(async()=>{
+    if(dirty)throw Error('편성을 먼저 저장해 주세요.');
+    if(!data?.scores.length)throw Error('삭제할 저장 경기가 없습니다.');
+    if(!confirm('제 '+data.eventNumber+'회 저장된 경기 '+data.scores.length+'건을 모두 삭제할까요? 삭제 전에 서버에 자동 백업합니다. 우승·개인 기록과 팀 편성은 유지됩니다.'))return;
+    await backend.clearResults(revision);resetImport();await load();await refresh();
+    $('#ops-round').value='1';previousRound='1';
+    say('현재 회차의 저장된 경기를 모두 삭제했습니다. 백업 · 복원에서 경기 전체 삭제 전 자동 백업을 복원할 수 있습니다.');
+  });
   $('#ops-backup-reload').onclick=()=>action(async()=>{await reloadBackups();say('백업 목록을 새로고침했습니다.');});
   $('#ops-finalize').onclick=()=>action(async()=>{
     if(dirty||preview)throw Error('저장하지 않은 편성 또는 집계 미리보기가 있습니다. 먼저 저장하세요.');
