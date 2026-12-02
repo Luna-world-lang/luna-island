@@ -1,6 +1,6 @@
-import {renderHistoryRounds,readHistoryRounds} from './history-rounds.js?v=history-42';
-import { backend } from "./supabase-service.js?v=history-42";
-import { initAdminOps } from "./admin-ops.js?v=history-42";
+import {renderHistoryRounds,readHistoryRounds} from './history-rounds.js?v=kill-zero-44';
+import { backend } from "./supabase-service.js?v=kill-zero-44";
+import { initAdminOps } from "./admin-ops.js?v=kill-zero-44";
 import { tierCost } from "./ops-core.js?v=tiers-40";
 import { personalRecords, sortPersonalRecords } from "./personal-records.js?v=tiers-40";
 import { championPage, championLeaders } from "./champion-records.js?v=champions-24";
